@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OP Syrup — Coming soon</title>
+<meta name="description" content="OP Syrup: syrups for coffee, cocktails and desserts. Coming soon.">
+<meta name="theme-color" content="#04191d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="OP Syrup — Coming soon">
+<meta property="og:description" content="Syrups for coffee, cocktails and desserts. Coming soon.">
+<meta property="og:url" content="https://opsyrup.com/">
+<meta property="og:image" content="https://opsyrup.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #04191d; }
+  body {
+    background: radial-gradient(ellipse at 50% 46%, #12525a 0%, #09343a 45%, #03161b 100%);
+    overflow: hidden;
+  }
+  .stage { position: fixed; inset: 0; }
+  .stage video, .stage img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: 50% 46%;
+  }
+  .stage img[hidden] { display: none; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<main class="stage">
+  <h1 class="sr">OP Syrup — Coming soon</h1>
+  <video id="v" muted playsinline preload="auto" aria-hidden="true"></video>
+  <img id="end" alt="OP Syrup — Coming soon" hidden>
+</main>
+<script>
+(function () {
+  var v = document.getElementById("v"), end = document.getElementById("end");
+  var portrait = function () { return window.innerHeight > window.innerWidth; };
+  var kind = function () { return portrait() ? "mobile" : "desktop"; };
+  var current = null, done = false;
+
+  function showEnd() {
+    done = true;
+    end.src = "/assets/end-" + kind() + ".jpg";
+    end.hidden = false;
+    v.style.visibility = "hidden";
+  }
+
+  function load(k, from) {
+    current = k;
+    v.style.visibility = "visible";
+    end.hidden = true;
+    v.src = "/assets/open-" + k + ".mp4";
+    v.addEventListener("loadedmetadata", function once() {
+      v.removeEventListener("loadedmetadata", once);
+      if (from) { try { v.currentTime = from; } catch (e) {} }
+      var p = v.play();
+      if (p && p.catch) p.catch(showEnd);
+    });
+    v.load();
+  }
+
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  v.addEventListener("ended", showEnd);
+  v.addEventListener("error", showEnd);
+
+  if (reduce) { showEnd(); }
+  else { load(kind(), 0); }
+
+  // phone turned around or window resized: keep the same moment, or just swap the final picture
+  window.addEventListener("resize", function () {
+    var k = kind();
+    if (k === current && !done) return;
+    if (done) { end.src = "/assets/end-" + k + ".jpg"; current = k; return; }
+    load(k, v.currentTime || 0);
+  });
+})();
+</script>
+<noscript><style>.stage{background:url(/assets/end-desktop.jpg) center/cover}</style></noscript>
+</body>
+</html>
